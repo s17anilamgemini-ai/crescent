@@ -1,10 +1,10 @@
 # CRESCENT · 弦月
 
-**S17AG · Windows x64 VST3 · 0.1.9**
+**S17AG · Windows x64 VST3 · 0.1.15 预发行**
 
-**一个主旋钮，给不同的歌不同的处理。** 弦月适合想快速把一份混音推进到交付状态的人。Moonlight 决定处理强度；内部根据输入的动态和频谱判断哪里该动，不把每首歌推向同一条曲线。
+**一个主旋钮，给不同的歌不同的处理。** 弦月适合想快速把一份混音推进到交付状态的人。Moonlight 可调 0–200%；中段已能明显处理，130% 以上逐渐加重最终限幅，200% 是重处理上限。内部根据输入的动态和频谱判断哪里该动，不把每首歌推向同一条曲线。
 
-[下载 Windows 插件](https://github.com/s17anilamgemini-ai/crescent/releases/download/v0.1.9/CRESCENT-0.1.9-Windows-x64.zip) · [下载对应源码](https://github.com/s17anilamgemini-ai/crescent/releases/download/v0.1.9/CRESCENT-0.1.9-source.zip) · [版本说明](https://github.com/s17anilamgemini-ai/crescent/releases/tag/v0.1.9)
+[下载 Windows 插件](https://github.com/s17anilamgemini-ai/crescent/releases/download/v0.1.15/CRESCENT-0.1.15-Windows-x64.zip) · [下载对应源码](https://github.com/s17anilamgemini-ai/crescent/releases/download/v0.1.15/CRESCENT-0.1.15-source.zip) · [版本说明](https://github.com/s17anilamgemini-ai/crescent/releases/tag/v0.1.15)
 
 ![Moonlight 与输入输出、等响监听](ui-preview.png)
 
@@ -15,7 +15,12 @@
 - **六区自适应 EQ**：会随输入移动处理重点，持续堆积与一闪而过的瞬态不会被同样对待。
 - **六段动态、染色和立体声**：一起工作，不需要逐个调；已有足够动态或过重低频时，不硬加同样的处理量。
 - **收尾**：动态共振清理、削峰与真峰限制配合，目标是响起来时仍保留鼓头和段落落差。
-- **试听**：Input 独立可调。A/B 可以等响比较；按住 **D** 听等响差值，**Shift+D** 听原始差值。差值监听不进导出。
+- **输入和输出**：双击 Input / Output 的 dB 数字可直接输入。Output 在限幅之后，只调整最终音量；正增益可能让真峰超过限制器上限。
+- **试听**：A/B 可以等响比较；按住 **D** 听等响差值，**Shift+D** 听原始差值。差值监听不进导出。
+
+## 高档提示
+
+150% 起不再提示 Sweet Spot。**High Intensity** 表示旋钮在重档；**Pushed** 表示最终限制器持续重压。Limiter GR 不包含前级的动态 EQ、分频压缩或削峰。
 
 ## 一个旋钮控制什么
 
@@ -55,7 +60,7 @@
 
 ## 源码与构建
 
-Windows x64，Visual Studio 2022 C++ 工具链和 CMake 3.21+。源码包内可运行原生测试宿主。请在 [Releases](https://github.com/s17anilamgemini-ai/crescent/releases/tag/v0.1.9) 的 Assets 里选择 **`CRESCENT-0.1.9-source.zip`**；GitHub 自动生成的 `Source code (zip / tar.gz)` 不包含此版本的插件源码。
+Windows x64，Visual Studio 2022 C++ 工具链和 CMake 3.21+。源码包内可运行原生测试宿主。请在 [Releases](https://github.com/s17anilamgemini-ai/crescent/releases/tag/v0.1.15) 的 Assets 里选择 **`CRESCENT-0.1.15-source.zip`**；GitHub 自动生成的 `Source code (zip / tar.gz)` 不包含此版本的插件源码。
 
 ## 许可证
 
