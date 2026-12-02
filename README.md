@@ -4,7 +4,7 @@
 
 **一个主旋钮，给不同的歌不同的处理。** 弦月适合想快速把一份混音推进到交付状态的人。Moonlight 可调 0–200%；中段已能明显处理，130% 以上逐渐加重最终限幅，200% 是重处理上限。内部根据输入的动态和频谱判断哪里该动，不把每首歌推向同一条曲线。
 
-[下载 Windows 插件](https://github.com/s17anilamgemini-ai/crescent/releases/download/v0.1.15/CRESCENT-0.1.15-Windows-x64.zip) · [下载对应源码](https://github.com/s17anilamgemini-ai/crescent/releases/download/v0.1.15/CRESCENT-0.1.15-source.zip) · [版本说明](https://github.com/s17anilamgemini-ai/crescent/releases/tag/v0.1.15)
+[下载 Windows 插件](https://github.com/s17anilamgemini-ai/crescent/releases/download/v0.1.15%2Bsigned.1/CRESCENT-0.1.15-Windows-x64.zip) · [下载对应源码](https://github.com/s17anilamgemini-ai/crescent/releases/download/v0.1.15%2Bsigned.1/CRESCENT-0.1.15-source.zip) · [版本说明](https://github.com/s17anilamgemini-ai/crescent/releases/tag/v0.1.15%2Bsigned.1)
 
 ![Moonlight 与输入输出、等响监听](ui-preview.png)
 
@@ -102,7 +102,7 @@ A/B、DIFF 不写进离线导出；实时回录可能记录到试听信号。进
 
 ## 源码与构建
 
-请从 [v0.1.15 Releases](https://github.com/s17anilamgemini-ai/crescent/releases/tag/v0.1.15) 的 Assets 获取 **`CRESCENT-0.1.15-source.zip`**；GitHub 自动附加的 `Source code (zip / tar.gz)` 不包含插件源码。Windows x64 下使用 Visual Studio 2022 C++ 和 CMake 3.21+：
+请从 [v0.1.15 Releases](https://github.com/s17anilamgemini-ai/crescent/releases/tag/v0.1.15%2Bsigned.1) 的 Assets 获取 **`CRESCENT-0.1.15-source.zip`**；GitHub 自动附加的 `Source code (zip / tar.gz)` 不包含插件源码。Windows x64 下使用 Visual Studio 2022 C++ 和 CMake 3.21+：
 
 ```powershell
 cmake -S . -B build -G "Visual Studio 17 2022" -A x64
