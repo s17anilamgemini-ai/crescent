@@ -46,7 +46,7 @@ jobs:
           git update-ref "refs/tags/$NEW_TAG" "$oid"
           git -c "credential.helper=!gh auth git-credential" push origin "refs/tags/$NEW_TAG:refs/tags/$NEW_TAG"
           verify() {
-            gh api graphql -f owner="${GH_REPO%/*}" -f repo="${GH_REPO#*/}" -f ref="refs/tags/$NEW_TAG" -f query='query($owner:String!,$repo:String!,$ref:String!){repository(owner:$owner,name:$repo){ref(qualifiedName:$ref){target{... on Tag{oid signature{isValid state}}}}}}' --jq '.data.repository.ref.target.signature.isValid'
+            gh api "repos/$GH_REPO/git/tags/$oid" --jq '.verification.verified'
           }
           for i in {1..8}; do
             status="$(verify || true)"
