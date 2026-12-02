@@ -1,0 +1,64 @@
+name: Publish signed release revision
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/signed-release-revision.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: signed-release-revision
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 's17anilamgemini-ai/crescent' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: s17anilamgemini-ai/crescent
+      OLD_TAG: 'v0.1.15'
+      NEW_TAG: 'v0.1.15+signed.1'
+      EXPECTED_COMMIT: 'c6dcfc4cad2733ea1e978e055c80d34059b4cad0'
+      SIGNED_TAG_OBJECT: 'b2JqZWN0IGM2ZGNmYzRjYWQyNzMzZWExZTk3OGUwNTVjODBkMzQwNTliNGNhZDAKdHlwZSBjb21taXQKdGFnIHYwLjEuMTUrc2lnbmVkLjEKdGFnZ2VyIHByb2RieVMxN0FHIDwyMzI1MDI5NDUrczE3YW5pbGFtZ2VtaW5pLWFpQHVzZXJzLm5vcmVwbHkuZ2l0aHViLmNvbT4gMTc5NjIzNDczMSArMDAwMAoKY3Jlc2NlbnQgdjAuMS4xNStzaWduZWQuMQotLS0tLUJFR0lOIFNTSCBTSUdOQVRVUkUtLS0tLQpVMU5JVTBsSEFBQUFBUUFBQURNQUFBQUxjM05vTFdWa01qVTFNVGtBQUFBZ1hGKzBkejJHb3BPR2dRR2RYSzVhY29FQzdjCjRLMmNrYWxRcWdDbUphMWFBQUFBQURaMmwwQUFBQUFBQUFBQVp6YUdFMU1USUFBQUJUQUFBQUMzTnphQzFsWkRJMU5URTUKQUFBQVFLdS9Lbmlpdjc2NTNFWU8rN2ppT0lXVE13b2FoRzBJN1hSTmxka2dndGxORzVkcVZDc1pTR1ltQUI3dTNlZHNaawp5OXI0RmRXdGlXYmkxb0o1Yk5mUXc9Ci0tLS0tRU5EIFNTSCBTSUdOQVRVUkUtLS0tLQo='
+    steps:
+      - name: Verify the artifacts and publish the signed tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir assets
+          gh release download "$OLD_TAG" --dir assets --pattern 'CRESCENT-0.1.15-Windows-x64.zip' --pattern 'CRESCENT-0.1.15-source.zip'
+          (
+            cd assets
+            sha256sum -c <<'CHECKSUMS'
+          66491ca0aac92ac99c4ae0b8946440eb0e211f841ebe8f313c6d794940290ea2  CRESCENT-0.1.15-Windows-x64.zip
+          3535494056cca7f9e3ef826e764347e22eee545d8dd3f25266936a0bb00b79b9  CRESCENT-0.1.15-source.zip
+          CHECKSUMS
+          )
+          git init -q signed-tag
+          cd signed-tag
+          git remote add origin "https://github.com/$GH_REPO.git"
+          git fetch --depth=1 --no-tags origin "refs/tags/$OLD_TAG"
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$EXPECTED_COMMIT"
+          oid="$(printf '%s' "$SIGNED_TAG_OBJECT" | base64 -d | git mktag)"
+          echo 'S17AG ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFxftHc9hqKThoEBnVyuWnKBAu3OCtnJGpUKoApiWtWg' > allowed-signers
+          git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$PWD/allowed-signers" verify-tag "$oid"
+          git update-ref "refs/tags/$NEW_TAG" "$oid"
+          git -c "credential.helper=!gh auth git-credential" push origin "refs/tags/$NEW_TAG:refs/tags/$NEW_TAG"
+          verify() {
+            gh api graphql -f owner="${GH_REPO%/*}" -f repo="${GH_REPO#*/}" -f ref="refs/tags/$NEW_TAG" -f query='query($owner:String!,$repo:String!,$ref:String!){repository(owner:$owner,name:$repo){ref(qualifiedName:$ref){target{... on Tag{oid signature{isValid state}}}}}}' --jq '.data.repository.ref.target.signature.isValid'
+          }
+          for i in {1..8}; do
+            status="$(verify || true)"
+            if [ "$status" = true ]; then break; fi
+            sleep 3
+          done
+          test "$status" = true
+      - name: Publish the checked archives as the latest release
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release view "$OLD_TAG" --json body --jq '.body' > release-notes.md
+          printf '\n\n## 签名重发\n\n此发布使用已验签的 Git 标签。插件和源码与上一发布逐字节一致，已安装无需重装。\n' >> release-notes.md
+          gh release create "$NEW_TAG" assets/* --draft --verify-tag --title 'CRESCENT 0.1.15 · 弦月 · 签名重发' --notes-file release-notes.md
+          gh release edit "$NEW_TAG" --draft=false --latest
